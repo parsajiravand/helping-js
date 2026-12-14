@@ -1,21 +1,32 @@
 # helping-js
 
-> Zero-dependency JavaScript utility library published on npm as `helping-js`.
+> Zero-dependency JavaScript and TypeScript utility library published on npm as `helping-js`: type checkers, 350+ ReDoS-tested regex patterns (general, phone, currency), `validate()` for forms, and small helper modules. Ships CommonJS and native ES modules with generated TypeScript types; tree-shakeable (`sideEffects: false`).
 
 ## Documentation
 - Site: https://helping-js.netlify.app
 - Usage & install: https://helping-js.netlify.app/usage/
-- Helper modules (v3): https://helping-js.netlify.app/helpers/
+- Helper modules: https://helping-js.netlify.app/helpers/
 - Types: https://helping-js.netlify.app/types/
+- Regex patterns: https://helping-js.netlify.app/regex/
+- Phone patterns: https://helping-js.netlify.app/phone-regex/
+- Currency patterns: https://helping-js.netlify.app/currency-regex/
 - Form validation: https://helping-js.netlify.app/form-validation/
 
 ## Source
 - GitHub: https://github.com/parsajiravand/helping-js
 - npm: https://www.npmjs.com/package/helping-js
+- Changelog: https://github.com/parsajiravand/helping-js/blob/master/CHANGELOG.md
 
-## What it provides
-- Type checkers: `helping-js/core/types`
-- Regex patterns: `helping-js/core/regex` (and phone/currency presets)
-- `validate(obj, rules)`: `helping-js/core/validate`
-- Optional v3 helpers: `core/number`, `core/string`, `core/array`, `core/object`, `core/async`, `core/url`, `core/date`, `core/advanced`, `core/tree`, `core/dom` (browser)
-- TypeScript declarations ship with the package
+## Import paths
+- `helping-js` (same as `helping-js/core/types`): type checkers such as `isString`, `isNumber`, `isPlainObject`
+- `helping-js/core/regex`, `helping-js/core/phones-regex`, `helping-js/core/currencies-regex`: `RX_*` RegExp constants
+- `helping-js/core/validate`: `validate(data, rules)`; rules are RegExps or `(value) => boolean`
+- `helping-js/preset/form`: type checkers + `RX_EMAIL`, `RX_URL`, `RX_PHONE` + `validate`
+- `helping-js/core/support`, `helping-js/core/safe-types`: environment flags and SSR-safe globals
+- Helpers: `core/number`, `core/string`, `core/value`, `core/array`, `core/object`, `core/function`, `core/async`, `core/url`, `core/date`, `core/advanced`, `core/tree`, `core/dom` (browser only)
+- CDN (ES modules): `https://unpkg.com/helping-js@3/core/types.mjs` (pin an exact version in production)
+
+## Notes
+- Runtimes: Node.js 18+, modern browsers, Deno (`npm:helping-js`), Bun.
+- No pattern backtracks exponentially; unanchored search helpers (`RX_HTML_TAG*`, `RX_HTML_TAGS`, `RX_JSON_*`) can be quadratic on very long input.
+- Phone and currency patterns check formats only; use libphonenumber-js to validate that a phone number exists.

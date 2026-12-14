@@ -1,0 +1,33 @@
+name: Wrong regex result
+description: A pattern rejects valid input or accepts invalid input.
+title: '[pattern] RX_'
+labels: [regex]
+body:
+  - type: input
+    id: pattern
+    attributes:
+      label: Pattern
+      description: The exported constant, for example RX_PHONE_DE or RX_EMAIL.
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs
+      description: One input per line with the result you expected and the result you got.
+      placeholder: |
+        +4915112345678  expected: match  got: no match
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Why this input should (not) match
+      description: For phone and currency formats, a link to the numbering plan or format reference helps a lot.
+  - type: input
+    id: version
+    attributes:
+      label: helping-js version
+      placeholder: 3.1.0
+    validations:
+      required: true

@@ -22,9 +22,9 @@ var { isString } = require('helping-js/core/types')
 console.log(isString('test')) // true
 console.log(isString(true)) // false
 ```
-3. You can use from CDN (ESM only)
+3. You can use it from a CDN (ES modules, `.mjs` files; pin an exact version in production)
 ```javascript
-import { isString } from 'https://unpkg.com/helping-js/core/types.js'
+import { isString } from 'https://unpkg.com/helping-js@3/core/types.mjs'
 
 console.log(isString('test')) // true
 console.log(isString(true)) // false

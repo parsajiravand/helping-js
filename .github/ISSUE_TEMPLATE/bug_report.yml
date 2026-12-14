@@ -1,0 +1,30 @@
+name: Bug report
+description: A function throws, returns a wrong result or behaves unexpectedly.
+labels: [bug]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Code that shows the problem
+      description: The smallest snippet that reproduces it.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: helping-js version
+      placeholder: 3.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime and bundler
+      placeholder: Node.js 24, Vite 7, TypeScript 6

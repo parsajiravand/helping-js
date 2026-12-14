@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new helper, pattern or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe the use case first; the API can follow.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      render: js
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

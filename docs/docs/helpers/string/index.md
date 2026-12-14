@@ -28,7 +28,7 @@ import {
 | `camelToWords(str)` | Inserts spaces before capitals (string) |
 | `titleCase(str)` | Title-cases words |
 | `randString(length)` | Random alphanumeric string |
-| `reverseString(str)` | Reverses characters |
+| `reverseString(str)` | Reverses by code point (emoji stay intact) |
 
 ## Samples
 
@@ -36,7 +36,9 @@ import {
 
 ```javascript
 kebabCase('userName') // 'user-name'
+kebabCase('XMLHttpRequest') // 'xml-http-request'
 camelCase('hello world') // 'helloWorld'
+camelCase('foo-bar_baz') // 'fooBarBaz'
 ```
 
 **React: className from prop**

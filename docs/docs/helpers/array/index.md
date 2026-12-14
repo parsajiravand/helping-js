@@ -31,7 +31,7 @@ import {
 | Function | Role |
 | --- | --- |
 | `arrayAt(arr, n)` | Supports negative indices |
-| `arrayDiff(a, b)` | Sorted multiset diff `[onlyInA, onlyInB]` |
+| `arrayDiff(a, b)` | Multiset diff `[onlyInA, onlyInB]`, duplicates kept; any order (SameValueZero, like `includes`) |
 | `splitArray(arr, n)` | Fixed-size chunks |
 | `groupArray(arr, getMark)` | `Map` of groups |
 | `arrayDistinct(arr)` | Unique values (Set) |
@@ -52,10 +52,11 @@ const page0 = pages[0] ?? []
 const ids = arrayDistinct(rawIds)
 ```
 
-**Sorted diff (inputs must be sorted)**
+**Multiset diff (any order, duplicates counted)**
 
 ```javascript
-const [onlyLeft, onlyRight] = arrayDiff([1, 2, 2], [2, 3])
+const [onlyLeft, onlyRight] = arrayDiff([2, 1, 2], [3, 2])
+// onlyLeft: [1, 2], onlyRight: [3]
 ```
 
 **React: normalise prop to array**

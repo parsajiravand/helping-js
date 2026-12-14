@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - Unreleased
+
+### Security
+
+- Fixed regular-expression denial of service (ReDoS). Exponential backtracking in `RX_FILE_PATH` and the 14 `RX_HTML_TAG*` patterns let a 1,000-character string run for more than 20 seconds. Quadratic backtracking in `RX_EMAIL`, `RX_NUMBER` (used by `isNumeric`), `RX_HASH_ID`, `RX_TRIM_RIGHT`, `RX_LEADING_TRAILING_WHITESPACE`, the 9 `RX_HTML_TAG*ATTRIBUTE*` patterns, `kebabCase` and `pathJoin` took 0.6 to 1 second on 50,000 characters; all now finish in under a millisecond. No pattern can backtrack exponentially any more (enforced with `eslint-plugin-regexp`), and a test runs every pattern against adversarial input.
+- `dotSet` and `unset` no longer follow inherited properties, so a path such as `toString.name` can no longer change built-in objects.
+
+### Added
+
+- Native ES module build (`core/*.mjs`) with matching type declarations (`core/*.d.mts`), next to the CommonJS build. `import` now loads real ES modules, which also makes CDN imports work.
+- Complete TypeScript declarations, generated from the source. The hand-written declarations in 3.0.0 were missing 177 phone patterns, 34 currency patterns and 15 general patterns.
+- `sideEffects: false` and pure annotations, so bundlers drop everything you do not import (`RX_EMAIL` alone is 33 bytes brotli-compressed).
+- `helping-js/package.json` export.
+
+### Changed
+
+- Source rewritten in TypeScript. Output now targets ES2018 instead of ES5; 3.0.0 already relied on `Promise`, `Map`, `URL` and other APIs that Internet Explorer lacks. `engines` now states Node.js 18 or newer.
+- `camelCase` treats `-`, `_` and whitespace as word separators and removes them: `'foo-bar'` gives `'fooBar'` (was `'foo-Bar'`) and `'foo_bar'` gives `'fooBar'` (was unchanged). Letters after other punctuation are no longer capitalized.
+- `kebabCase` and `snakeCase` split acronyms: `'XMLHttpRequest'` gives `'xml-http-request'` (was `'xmlhttp-request'`). `kebabCase` also collapses mixed separators: `'foo - bar'` gives `'foo-bar'` (was `'foo---bar'`).
+- `arrayDiff` no longer requires sorted input. It computes a multiset difference with SameValueZero equality in linear time.
+- `validate` accepts any object type (so interface-typed data type-checks) and treats `null` or `undefined` data as an empty object.
+- `RX_EMAIL` rejects empty domain labels (`a@b..c`).
+- `RX_HTML_TAG*` accept tag names with digits and hyphens (`h1`, `my-element`) and require whitespace before attributes.
+- Tooling: tsdown build, Vitest, ESLint 10, publint and Are the Types Wrong checks, size budgets, CI on Node.js 18 to 26, and npm releases with provenance.
+
+### Deprecated
+
+- 26 duplicate or misleading patterns, to be removed in v4: `RX_URL_PATH`, `RX_URL_QUERY` and `RX_URL_FRAGMENT` (identical to `RX_URL`), `RX_JSON_ARRAY_ELEMENT_FIRST`, `_MIDDLE` and `_LAST`, and 20 `RX_HTML_TAG_*` aliases of `RX_HTML_TAG` or `RX_HTML_TAG_ATTRIBUTE`. Editors show the replacement for each.
+
+### Fixed
+
+- `arrayDiff` reported duplicates on the wrong side (`[1, 1, 2]` against `[1, 2, 2]` gave `[[2], [1]]`) and never returned for `NaN`, objects or mixed types.
+- `RX_IPV6` matched any string containing an IPv6-like part (`'zzz1::zzz'`).
+- `RX_ISO_DATE_TIME_TZ` and `RX_TIME_24H_MS_TZ` matched strings such as `'garbage +05:00'`.
+- `RX_ISO_DATE_TIME_MS` and 36 currency patterns accepted any character as the decimal or thousands separator (`'1x234,56€'` passed as EUR).
+- `pathJoin` dropped the trailing slash when an empty segment followed (`pathJoin('a/', 'b/', '')` gave `'a/b'`).
+- `dotSet` replaced existing arrays, Maps and class instances with plain objects (`dotSet({ a: [1, 2] }, 'a.0', 9)` gave `{ a: { 0: 9 } }`).
+- `promisePin` did not throw falsy rejection reasons such as `0` or `undefined`.
+- `validate` gave alternating results for regular expressions with the `g` or `y` flag.
+- `isEvent` threw a `ReferenceError` where `Event` is not defined.
+- `isFile` returned `false` for real `File` objects in Node.js 20+, Deno and Bun.
+- `reverseString` broke emoji and other characters outside the Basic Multilingual Plane.
+- Documentation: CDN examples pointed at CommonJS files and could not work; pattern tables now show the real patterns (many were outdated or rendered without their backslashes) and no longer list 8 constants that never existed.
+
+---
+
 ## [3.0.0] - 2026-03-24
 
 ### Added
@@ -60,6 +106,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial public release with type checkers, regex patterns, support flags, and safe-types.
 
-[3.0.0]: https://github.com/parsajiravand/helping-js/compare/v2.0.0...v3.0.0
-[2.0.0]: https://github.com/parsajiravand/helping-js/compare/v1.0.3...v2.0.0
-[1.0.3]: https://github.com/parsajiravand/helping-js/releases/tag/v1.0.3
+[3.1.0]: https://github.com/parsajiravand/helping-js/releases/tag/v3.1.0
+[3.0.0]: https://www.npmjs.com/package/helping-js/v/3.0.0
+[2.0.0]: https://www.npmjs.com/package/helping-js/v/2.0.0
+[1.0.3]: https://www.npmjs.com/package/helping-js?activeTab=versions

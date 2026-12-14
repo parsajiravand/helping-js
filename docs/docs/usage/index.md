@@ -1,12 +1,12 @@
 ---
 title: Usage
-description: Install helping-js from npm, use ESM or CommonJS, CDN unpkg, TypeScript types, and optional v3 helper modules — official helping-js package documentation.
+description: Install helping-js from npm, use ESM or CommonJS, a CDN, TypeScript types, and optional v3 helper modules — official helping-js package documentation.
 ---
 # Usage
 
 Simple utils for JavaScript: type checkers, regex patterns, and environment support flags.
 
-**helping-js** is vanilla JavaScript with **no external dependencies**. It supports ES5 (CommonJS) and ES modules, and works in Node and browsers.
+**helping-js** is vanilla JavaScript with **no external dependencies**. It ships CommonJS and native ES modules with TypeScript types, and works in Node.js 18+, modern browsers, Deno and Bun.
 
 ## Installation
 ```bash
@@ -31,9 +31,9 @@ var { isString } = require('helping-js/core/types')
 console.log(isString('test')) // true
 console.log(isString(true)) // false
 ```
-3. You can use from CDN (ESM only). For production, pin a version: `https://unpkg.com/helping-js@3/core/types.js`
+3. You can use it from a CDN, no bundler needed: import the ES module build (`.mjs` files). Pin an exact version in production, e.g. `https://unpkg.com/helping-js@3.1.0/core/types.mjs`.
 ```javascript
-import { isString } from 'https://unpkg.com/helping-js/core/types.js'
+import { isString } from 'https://unpkg.com/helping-js@3/core/types.mjs'
 
 console.log(isString('test')) // true
 console.log(isString(true)) // false

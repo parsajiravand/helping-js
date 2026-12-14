@@ -30,7 +30,7 @@ import {
 | `debounceTrailing(fn, wait)` | Trailing debounce |
 | `debounceImmediate(fn, wait)` | Leading + trailing pattern |
 | `executePromiseGetters(getters)` | Run in batches of 10 |
-| `continuous(fn, interval)` | Loop `fn` until stopper called |
+| `continuous(fn, interval)` | Loop `fn` until stopper called; a thrown error stops the loop |
 
 ## Samples
 
