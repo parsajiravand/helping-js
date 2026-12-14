@@ -1,87 +1,327 @@
 {
   "name": "helping-js",
-  "version": "3.0.0",
-  "author": "parsa jiravand",
-  "description": "helping-js: zero-dependency JavaScript utilities — type guards, 50+ regex patterns, validate(), TypeScript .d.ts, v3 helpers (string, array, object, async, date, URL, tree, DOM). Official docs: https://helping-js.netlify.app",
-  "main": "./core/types.js",
-  "types": "./core/types.d.ts",
-  "exports": {
-    ".": "./core/types.js",
-    "./core/types": "./core/types.js",
-    "./core/regex": "./core/regex.js",
-    "./core/phones-regex": "./core/phones-regex.js",
-    "./core/currencies-regex": "./core/currencies-regex.js",
-    "./core/safe-types": "./core/safe-types.js",
-    "./core/support": "./core/support.js",
-    "./core/validate": "./core/validate.js",
-    "./core/number": "./core/number.js",
-    "./core/string": "./core/string.js",
-    "./core/value": "./core/value.js",
-    "./core/array": "./core/array.js",
-    "./core/object": "./core/object.js",
-    "./core/function": "./core/function.js",
-    "./core/async": "./core/async.js",
-    "./core/url": "./core/url.js",
-    "./core/date": "./core/date.js",
-    "./core/advanced": "./core/advanced.js",
-    "./core/tree": "./core/tree.js",
-    "./core/dom": "./core/dom.js",
-    "./preset/form": "./core/preset/form.js",
-    "./core/preset/form": "./core/preset/form.js"
-  },
-  "repository": "https://github.com/parsajiravand/helping-js",
+  "version": "3.1.0",
+  "description": "Zero-dependency, tree-shakeable JavaScript & TypeScript utilities: type guards, ready-made regex patterns (email, URL, UUID, 190 country phone formats, 38 currencies), a tiny form validator, and helpers for strings, arrays, objects, async, dates and the DOM.",
+  "keywords": [
+    "utilities",
+    "utility",
+    "helpers",
+    "type-guards",
+    "type-check",
+    "is",
+    "regex",
+    "regexp",
+    "validation",
+    "validator",
+    "form-validation",
+    "email",
+    "phone-number",
+    "currency",
+    "uuid",
+    "debounce",
+    "retry",
+    "dot-prop",
+    "camelcase",
+    "kebab-case",
+    "zero-dependency",
+    "tree-shakeable",
+    "typescript",
+    "esm",
+    "commonjs",
+    "browser",
+    "nodejs",
+    "deno",
+    "bun"
+  ],
   "homepage": "https://helping-js.netlify.app",
   "bugs": {
     "url": "https://github.com/parsajiravand/helping-js/issues"
   },
-  "scripts": {
-    "build": "node scripts/clean-core.js && babel src -d core && node scripts/copy-types.js",
-    "prepublishOnly": "npm run build",
-    "lint": "eslint src",
-    "format": "prettier --write \"src/**/*.js\"",
-    "test": "jest"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/parsajiravand/helping-js.git"
   },
   "license": "MIT",
+  "author": {
+    "name": "Parsa Jiravand",
+    "url": "https://github.com/parsajiravand"
+  },
+  "sideEffects": false,
+  "type": "commonjs",
+  "main": "./core/types.js",
+  "module": "./core/types.mjs",
+  "types": "./core/types.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./core/types.d.mts",
+        "default": "./core/types.mjs"
+      },
+      "require": {
+        "types": "./core/types.d.ts",
+        "default": "./core/types.js"
+      }
+    },
+    "./core/types": {
+      "import": {
+        "types": "./core/types.d.mts",
+        "default": "./core/types.mjs"
+      },
+      "require": {
+        "types": "./core/types.d.ts",
+        "default": "./core/types.js"
+      }
+    },
+    "./core/regex": {
+      "import": {
+        "types": "./core/regex.d.mts",
+        "default": "./core/regex.mjs"
+      },
+      "require": {
+        "types": "./core/regex.d.ts",
+        "default": "./core/regex.js"
+      }
+    },
+    "./core/phones-regex": {
+      "import": {
+        "types": "./core/phones-regex.d.mts",
+        "default": "./core/phones-regex.mjs"
+      },
+      "require": {
+        "types": "./core/phones-regex.d.ts",
+        "default": "./core/phones-regex.js"
+      }
+    },
+    "./core/currencies-regex": {
+      "import": {
+        "types": "./core/currencies-regex.d.mts",
+        "default": "./core/currencies-regex.mjs"
+      },
+      "require": {
+        "types": "./core/currencies-regex.d.ts",
+        "default": "./core/currencies-regex.js"
+      }
+    },
+    "./core/safe-types": {
+      "import": {
+        "types": "./core/safe-types.d.mts",
+        "default": "./core/safe-types.mjs"
+      },
+      "require": {
+        "types": "./core/safe-types.d.ts",
+        "default": "./core/safe-types.js"
+      }
+    },
+    "./core/support": {
+      "import": {
+        "types": "./core/support.d.mts",
+        "default": "./core/support.mjs"
+      },
+      "require": {
+        "types": "./core/support.d.ts",
+        "default": "./core/support.js"
+      }
+    },
+    "./core/validate": {
+      "import": {
+        "types": "./core/validate.d.mts",
+        "default": "./core/validate.mjs"
+      },
+      "require": {
+        "types": "./core/validate.d.ts",
+        "default": "./core/validate.js"
+      }
+    },
+    "./core/number": {
+      "import": {
+        "types": "./core/number.d.mts",
+        "default": "./core/number.mjs"
+      },
+      "require": {
+        "types": "./core/number.d.ts",
+        "default": "./core/number.js"
+      }
+    },
+    "./core/string": {
+      "import": {
+        "types": "./core/string.d.mts",
+        "default": "./core/string.mjs"
+      },
+      "require": {
+        "types": "./core/string.d.ts",
+        "default": "./core/string.js"
+      }
+    },
+    "./core/value": {
+      "import": {
+        "types": "./core/value.d.mts",
+        "default": "./core/value.mjs"
+      },
+      "require": {
+        "types": "./core/value.d.ts",
+        "default": "./core/value.js"
+      }
+    },
+    "./core/array": {
+      "import": {
+        "types": "./core/array.d.mts",
+        "default": "./core/array.mjs"
+      },
+      "require": {
+        "types": "./core/array.d.ts",
+        "default": "./core/array.js"
+      }
+    },
+    "./core/object": {
+      "import": {
+        "types": "./core/object.d.mts",
+        "default": "./core/object.mjs"
+      },
+      "require": {
+        "types": "./core/object.d.ts",
+        "default": "./core/object.js"
+      }
+    },
+    "./core/function": {
+      "import": {
+        "types": "./core/function.d.mts",
+        "default": "./core/function.mjs"
+      },
+      "require": {
+        "types": "./core/function.d.ts",
+        "default": "./core/function.js"
+      }
+    },
+    "./core/async": {
+      "import": {
+        "types": "./core/async.d.mts",
+        "default": "./core/async.mjs"
+      },
+      "require": {
+        "types": "./core/async.d.ts",
+        "default": "./core/async.js"
+      }
+    },
+    "./core/url": {
+      "import": {
+        "types": "./core/url.d.mts",
+        "default": "./core/url.mjs"
+      },
+      "require": {
+        "types": "./core/url.d.ts",
+        "default": "./core/url.js"
+      }
+    },
+    "./core/date": {
+      "import": {
+        "types": "./core/date.d.mts",
+        "default": "./core/date.mjs"
+      },
+      "require": {
+        "types": "./core/date.d.ts",
+        "default": "./core/date.js"
+      }
+    },
+    "./core/advanced": {
+      "import": {
+        "types": "./core/advanced.d.mts",
+        "default": "./core/advanced.mjs"
+      },
+      "require": {
+        "types": "./core/advanced.d.ts",
+        "default": "./core/advanced.js"
+      }
+    },
+    "./core/tree": {
+      "import": {
+        "types": "./core/tree.d.mts",
+        "default": "./core/tree.mjs"
+      },
+      "require": {
+        "types": "./core/tree.d.ts",
+        "default": "./core/tree.js"
+      }
+    },
+    "./core/dom": {
+      "import": {
+        "types": "./core/dom.d.mts",
+        "default": "./core/dom.mjs"
+      },
+      "require": {
+        "types": "./core/dom.d.ts",
+        "default": "./core/dom.js"
+      }
+    },
+    "./preset/form": {
+      "import": {
+        "types": "./core/preset/form.d.mts",
+        "default": "./core/preset/form.mjs"
+      },
+      "require": {
+        "types": "./core/preset/form.d.ts",
+        "default": "./core/preset/form.js"
+      }
+    },
+    "./core/preset/form": {
+      "import": {
+        "types": "./core/preset/form.d.mts",
+        "default": "./core/preset/form.mjs"
+      },
+      "require": {
+        "types": "./core/preset/form.d.ts",
+        "default": "./core/preset/form.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "preset/form": [
+        "./core/preset/form.d.ts"
+      ]
+    }
+  },
   "files": [
     "core"
   ],
-  "devDependencies": {
-    "@babel/cli": "^7.23.0",
-    "@babel/core": "^7.23.0",
-    "@babel/preset-env": "^7.23.0",
-    "eslint": "^8.56.0",
-    "jest": "^29.7.0",
-    "prettier": "^3.2.0"
+  "engines": {
+    "node": ">=18"
   },
-  "keywords": [
-    "helping-js",
-    "helping js",
-    "utility functions",
-    "JavaScript helper library",
-    "JavaScript utilities",
-    "npm zero dependencies",
-    "type checking",
-    "isString",
-    "isPlainObject",
-    "regex validation",
-    "form validation",
-    "TypeScript",
-    "Vue",
-    "React",
-    "Node.js",
-    "Express",
-    "debounce",
-    "array helpers",
-    "object helpers",
-    "common functions",
-    "JavaScript utility belt",
-    "JavaScript helper tools",
-    "JavaScript utility package",
-    "JavaScript functions library",
-    "JavaScript code snippets",
-    "JavaScript toolkit",
-    "JavaScript utility library",
-    "Regex",
-    "Check Types"
-  ]
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:package": "publint --strict && attw --pack .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "size": "size-limit",
+    "smoke": "node scripts/smoke-test.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build && npm run lint:package && npm run size",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@eslint/js": "^10.0.1",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-regexp": "^3.3.3",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "size-limit": "^14.3.0",
+    "tsdown": "^0.23.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
 }

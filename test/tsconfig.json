@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["./**/*.ts", "../src", "../*.config.mts"]
+}
