@@ -1,7 +1,7 @@
 // --- Phone ---
 
 // Argentina phone number format
-export const RX_PHONE_AR: RegExp = /^(?:\+54|0)?(11|[1-9][1-9])\d{8}$/;
+export const RX_PHONE_AR: RegExp = /^(?:\+54|0)?([1-9][1-9])\d{8}$/;
 
 // Australia phone number format
 export const RX_PHONE_AU: RegExp = /^(?:\+61|0)[2-478](?:[ -]?[0-9]){8}$/;

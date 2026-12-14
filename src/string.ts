@@ -28,7 +28,7 @@ export function snakeCase(str: unknown): string {
 
 export function camelCase(str: unknown): string {
   return String(str)
-    .replace(/(?:^\w|[A-Z]|\b\w)/g, (letter, index: number) =>
+    .replace(/^\w|[A-Z]|\b\w/g, (letter, index: number) =>
       index === 0 ? letter.toLowerCase() : letter.toUpperCase()
     )
     .replace(/\s+/g, '');
