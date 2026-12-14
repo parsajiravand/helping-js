@@ -147,7 +147,10 @@ export const RX_HTML_COMMENT: RegExp = /<!--(.*?)-->/gs;
 /**
  * An element with its closing tag, or a self-closing element (groups: 1 = tag name,
  * 2 = attributes, 3 = content). Tag names may contain digits and hyphens (`h1`, `my-el`).
- * Search helper, not an HTML parser.
+ *
+ * Search helper, not an HTML parser. Finding the closing tag needs a forward scan from
+ * each opening tag, so searching long text full of unclosed tags is quadratic (about
+ * 0.4 s for 60,000 characters); cap input length for untrusted data.
  */
 export const RX_HTML_TAG: RegExp =
   /<([a-z][a-z0-9-]*)(\s(?:[^<>"']|"[^"]*"|'[^']*')*)?(?:>(.*)<\/\1>|\/>)/gi;
@@ -285,6 +288,7 @@ export const RX_JSON_ARRAY: RegExp = /\[.*]/;
 /** Heuristic substring finder, not a JSON validator (use `JSON.parse`). Can take quadratic time on adversarial input; cap input length for untrusted data. */
 export const RX_JSON_VALUE: RegExp =
   /(?:"(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"|true|false|null|-?\d*\.?\d+|{.*}|\[.*])/;
+/** Heuristic substring finder, not a JSON validator (use `JSON.parse`). Can take quadratic time on adversarial input; cap input length for untrusted data. */
 export const RX_JSON_PAIR: RegExp =
   /"(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*":(?:"(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"|true|false|null|-?\d*\.?\d+|{.*}|\[.*])/;
 /** Heuristic substring finder, not a JSON validator (use `JSON.parse`). Can take quadratic time on adversarial input; cap input length for untrusted data. */
