@@ -30,8 +30,9 @@ export function kebabCase(str: unknown): string {
 /** `snakeCase('XMLHttpRequest')` -> `'xml_http_request'`; `'foo-bar baz'` -> `'foo_bar_baz'`. */
 export function snakeCase(str: unknown): string {
   return splitWords(String(str), '_')
-    .replace(/[\s-]+/g, '_')
-    .toLowerCase();
+    .replace(/[\s_-]+/g, '_')
+    .toLowerCase()
+    .replace(/^_|_$/g, '');
 }
 
 /**
@@ -50,9 +51,13 @@ export function camelToWords(str: unknown): string {
     .trim();
 }
 
+/**
+ * Capitalise the first letter of every word and lowercase the rest:
+ * `titleCase('élan VITAL')` -> `'Élan Vital'`. Words start at any Unicode letter or digit.
+ */
 export function titleCase(str: unknown): string {
   return String(str).replace(
-    /\w\S*/g,
+    /[\p{L}\p{N}_]\S*/gu,
     (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase()
   );
 }

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed regular-expression denial of service (ReDoS). Exponential backtracking in `RX_FILE_PATH` and the 14 `RX_HTML_TAG*` patterns let a 1,000-character string run for more than 20 seconds. Quadratic backtracking in `RX_EMAIL`, `RX_NUMBER` (used by `isNumeric`), `RX_HASH_ID`, `RX_TRIM_RIGHT`, `RX_LEADING_TRAILING_WHITESPACE`, the 9 `RX_HTML_TAG*ATTRIBUTE*` patterns, `kebabCase` and `pathJoin` took 0.6 to 1 second on 50,000 characters; all now finish in under a millisecond. No pattern can backtrack exponentially any more (enforced with `eslint-plugin-regexp`), and a test runs every pattern against adversarial input.
 - `dotSet` and `unset` no longer follow inherited properties, so a path such as `toString.name` can no longer change built-in objects.
+- `objectMap`, `objectOnly`, `objectExcept`, `withoutUndefined`, `mapObjects` and `mapObjectTree` copied a `__proto__` key (which `JSON.parse` creates as an ordinary key) by assignment. That replaced the result's prototype, so the result inherited whatever the input put there, for example `isAdmin: true`. They now keep `__proto__` as an ordinary own key.
 
 ### Added
 
@@ -23,12 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Source rewritten in TypeScript. Output now targets ES2018 instead of ES5; 3.0.0 already relied on `Promise`, `Map`, `URL` and other APIs that Internet Explorer lacks. `engines` now states Node.js 18 or newer.
 - `camelCase` treats `-`, `_` and whitespace as word separators and removes them: `'foo-bar'` gives `'fooBar'` (was `'foo-Bar'`) and `'foo_bar'` gives `'fooBar'` (was unchanged). Letters after other punctuation are no longer capitalized.
-- `kebabCase` and `snakeCase` split acronyms: `'XMLHttpRequest'` gives `'xml-http-request'` (was `'xmlhttp-request'`). `kebabCase` also collapses mixed separators: `'foo - bar'` gives `'foo-bar'` (was `'foo---bar'`).
+- `kebabCase` and `snakeCase` split acronyms: `'XMLHttpRequest'` gives `'xml-http-request'` (was `'xmlhttp-request'`). `kebabCase` also collapses mixed separators: `'foo - bar'` gives `'foo-bar'` (was `'foo---bar'`), and `snakeCase` now collapses and trims separators the same way: `' foo  bar '` gives `'foo_bar'` (was `'_foo_bar_'`).
+- `getArrayItemSiblingsByOffsets` returns one entry per offset, with `undefined` past either end of the array, instead of dropping missing neighbours. `const [prev, next] = getArrayItemSiblingsByOffsets(rows, row, [-1, 1])` used to give the next row as `prev` on the first row. The return type is now `(T | undefined)[]`.
+- `mapObjectTree` maps bottom-up, like a `JSON.parse` reviver: nested plain objects and arrays are rebuilt first, and the mapper receives the rebuilt value. What the mapper returns is no longer walked again.
 - `arrayDiff` no longer requires sorted input. It computes a multiset difference with SameValueZero equality in linear time.
 - `validate` accepts any object type (so interface-typed data type-checks) and treats `null` or `undefined` data as an empty object.
 - `RX_EMAIL` rejects empty domain labels (`a@b..c`).
 - `RX_HTML_TAG*` accept tag names with digits and hyphens (`h1`, `my-element`) and require whitespace before attributes.
-- Tooling: tsdown build, Vitest, ESLint 10, publint and Are the Types Wrong checks, size budgets, CI on Node.js 18 to 26, and npm releases with provenance.
+- Tooling: tsdown build, Vitest with unit tests for every module and enforced coverage thresholds, ESLint 10, publint and Are the Types Wrong checks, size budgets, CI on Node.js 18 to 26, and npm releases with provenance.
 
 ### Deprecated
 
@@ -47,7 +50,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `isEvent` threw a `ReferenceError` where `Event` is not defined.
 - `isFile` returned `false` for real `File` objects in Node.js 20+, Deno and Bun.
 - `reverseString` broke emoji and other characters outside the Basic Multilingual Plane.
-- Documentation: CDN examples pointed at CommonJS files and could not work; pattern tables now show the real patterns (many were outdated or rendered without their backslashes) and no longer list 8 constants that never existed.
+- `splitArray` with a chunk size below 1, and `groupArray` with an infinite group count, never returned and ran out of memory. Both now return `[]`.
+- `Cache` with a negative `maxSize` hung on the first `set`. A negative or `NaN` size now keeps nothing.
+- `joinRows` threw a `TypeError` for keys that are also `Object.prototype` names, such as `constructor` or `toString`.
+- `mapObjectTree` turned `Date`, `Map` and class-instance values into empty objects, and recursed until the stack overflowed when the mapper wrapped values in new objects. It now walks only plain objects and arrays.
+- `groupArray` could leave groups empty while others held several items (`groupArray([1, 2, 3, 4, 5], 4)` gave `[[1, 2], [3, 4], [5], []]`). Group sizes now differ by at most one.
+- `arrayWithoutEnd` kept items when `n` was larger than the array (`arrayWithoutEnd([1, 2, 3, 4], 5)` gave `[1, 2, 3]`).
+- `addDate` overflowed into the following month (January 31 plus one month gave March 2 or 3); it now stops at the month's last day, as date-fns, Moment.js and Luxon do. Hours, minutes and seconds are now added as elapsed time; on the night clocks go back, adding one hour to 01:30 used to move two real hours.
+- `TreeData#clone` copied only the outer array when the data was an array of trees, so the clone shared every node with the original.
+- `dotSet` created the first part of a path such as `a.b.__proto__.x` before refusing it. Rejected paths now leave the object untouched.
+- `watchChange` called `fn` on every poll while the value stayed `NaN`.
+- `resolveArgsByType` never matched the `'boolean'`, `'bigint'`, `'symbol'` or `'undefined'` types.
+- `retry` waited `delay` ms once more after the last failed attempt. With `times` below 1 it rejected with `undefined` without calling `fn`; it now always makes at least one attempt.
+- `titleCase` skipped non-ASCII letters at the start of a word (`'élan'` gave `'éLan'`).
+- Documentation: the `groupArray` entry described a different function (`groupArray(arr, getMark)` returning a `Map`). CDN examples pointed at CommonJS files and could not work; pattern tables now show the real patterns (many were outdated or rendered without their backslashes) and no longer list 8 constants that never existed.
 
 ---
 

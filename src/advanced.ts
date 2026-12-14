@@ -55,13 +55,17 @@ export class ArrayKeyMap<T> {
   }
 }
 
-/** Small LRU cache: the least recently used entry is evicted beyond `maxSize`. */
+/**
+ * Small LRU cache: the least recently used entry is evicted beyond `maxSize`.
+ * A `maxSize` of 0 (or a negative or `NaN` one) keeps nothing; `Infinity` never evicts.
+ */
 export class Cache<T = unknown> {
   private _max: number;
   private _m: Map<string, T>;
 
   constructor(maxSize = 100) {
-    this._max = maxSize;
+    // Normalised so that the eviction loop in `set` always terminates.
+    this._max = Math.max(0, Math.floor(maxSize)) || 0;
     this._m = new Map();
   }
 
@@ -106,21 +110,28 @@ export function easeInOutQuad(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }
 
-/** Match loosely ordered arguments to the expected `typeof` list. */
+/**
+ * Match loosely ordered arguments to a list of `typeof` names, for functions with
+ * optional leading parameters: each name takes the next argument when it has that type,
+ * and is `undefined` otherwise. `'object'` does not match `null`.
+ *
+ * `resolveArgsByType(['#app', true], ['string', 'number', 'boolean'])` is
+ * `['#app', undefined, true]`.
+ */
 export function resolveArgsByType(args: readonly unknown[], types: readonly string[]): unknown[] {
   const r: unknown[] = [];
   let i = 0;
   for (const t of types) {
-    if (i >= args.length) {
-      r.push(undefined);
-      continue;
-    }
     const arg = args[i];
-    if (t === 'string' && typeof arg === 'string') r.push(args[i++]);
-    else if (t === 'number' && typeof arg === 'number') r.push(args[i++]);
-    else if (t === 'function' && typeof arg === 'function') r.push(args[i++]);
-    else if (t === 'object' && arg !== null && typeof arg === 'object') r.push(args[i++]);
-    else r.push(undefined);
+    const matches =
+      i < args.length &&
+      (t === 'object' ? arg !== null && typeof arg === 'object' : typeof arg === t);
+    if (matches) {
+      r.push(arg);
+      i++;
+    } else {
+      r.push(undefined);
+    }
   }
   return r;
 }

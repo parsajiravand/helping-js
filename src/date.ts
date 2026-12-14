@@ -25,18 +25,30 @@ export function cloneDate(d: Date): Date {
   return new Date(d.getTime());
 }
 
-/** New Date shifted by the given (possibly negative) amounts. */
+/**
+ * New Date shifted by the given (possibly negative) amounts, in local time.
+ *
+ * - `years` and `months` keep the day of the month, clamped to the last day of the
+ *   target month: Jan 31 + 1 month is Feb 28 (or 29), not early March.
+ * - `days` moves by calendar days and keeps the wall-clock time.
+ * - `hours`, `minutes` and `seconds` add elapsed time, so they stay exact across
+ *   daylight-saving changes.
+ */
 export function addDate(
   date: Date,
   { years = 0, months = 0, days = 0, hours = 0, minutes = 0, seconds = 0 }: DateDelta = {}
 ): Date {
   const r = cloneDate(date);
-  if (years) r.setFullYear(r.getFullYear() + years);
-  if (months) r.setMonth(r.getMonth() + months);
+  const totalMonths = years * 12 + months;
+  if (totalMonths) {
+    const day = r.getDate();
+    r.setDate(1);
+    r.setMonth(r.getMonth() + totalMonths);
+    r.setDate(Math.min(day, getMonthEnd(r).getDate()));
+  }
   if (days) r.setDate(r.getDate() + days);
-  if (hours) r.setHours(r.getHours() + hours);
-  if (minutes) r.setMinutes(r.getMinutes() + minutes);
-  if (seconds) r.setSeconds(r.getSeconds() + seconds);
+  const ms = ((hours * 60 + minutes) * 60 + seconds) * 1000;
+  if (ms) r.setTime(r.getTime() + ms);
   return r;
 }
 

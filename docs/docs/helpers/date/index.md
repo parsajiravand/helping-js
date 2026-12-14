@@ -21,9 +21,9 @@ import {
 | Function | Role |
 | --- | --- |
 | `cloneDate(date)` | New `Date` with same time |
-| `addDate(date, { years, months, days, hours, minutes, seconds })` | Mutable-style copy; returns new date |
+| `addDate(date, { years, months, days, hours, minutes, seconds })` | Returns a new date. Months and years clamp to the month's end (Jan 31 + 1 month = Feb 28/29); hours, minutes and seconds add elapsed time, so DST changes don't shift them |
 | `getMonthStart` / `getMonthEnd` | Start/end of month |
-| `getCalendar(year, month)` | Weeks of `{ date, label } | null` cells |
+| `getCalendar(year, month)` | Weeks of `{ date, label } \| null` cells |
 | `parseISO(str)` | `new Date(str)` or `null` if invalid |
 | `isIsoFormat(str)` | Loose `YYYY-MM-DD` prefix check |
 

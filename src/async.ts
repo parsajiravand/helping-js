@@ -67,18 +67,20 @@ function resolveValueOrGetter<T>(v: T | (() => T)): T {
   return typeof v === 'function' ? (v as () => T)() : v;
 }
 
-/** Call `fn` up to `times` times until it succeeds, waiting `delay` ms between attempts. */
+/**
+ * Call `fn` until it succeeds, at most `times` attempts (always at least one), waiting
+ * `delay` ms between attempts. Rejects with the last error, without a final wait.
+ */
 export async function retry<T>(fn: () => T | Promise<T>, times = 3, delay = 0): Promise<T> {
-  let lastErr: unknown;
-  for (let i = 0; i < times; i++) {
+  const attempts = times >= 1 ? Math.floor(times) : 1;
+  for (let attempt = 1; ; attempt++) {
     try {
       return await fn();
     } catch (e) {
-      lastErr = e;
+      if (attempt >= attempts) throw e;
       if (delay > 0) await promiseTimeout(delay);
     }
   }
-  throw lastErr;
 }
 
 /** Classic trailing-edge debounce. */

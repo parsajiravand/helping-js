@@ -32,8 +32,8 @@ import {
 | --- | --- |
 | `arrayAt(arr, n)` | Supports negative indices |
 | `arrayDiff(a, b)` | Multiset diff `[onlyInA, onlyInB]`, duplicates kept; any order (SameValueZero, like `includes`) |
-| `splitArray(arr, n)` | Fixed-size chunks |
-| `groupArray(arr, getMark)` | `Map` of groups |
+| `splitArray(arr, n)` | Chunks of `n` items (the last may be shorter); `[]` when `n` is below 1 |
+| `groupArray(arr, groupCount)` | `groupCount` groups whose sizes differ by at most one |
 | `arrayDistinct(arr)` | Unique values (Set) |
 | `arrayWithout(arr, ...items)` | Exclude values |
 
@@ -73,6 +73,7 @@ const list = toArrayIfNot(props.id) // string | string[] -> string[]
 import { getArrayItemSiblingsByOffsets } from 'helping-js/core/array'
 
 const [prev, next] = getArrayItemSiblingsByOffsets(rows, activeRow, [-1, 1])
+// prev is undefined on the first row, next on the last
 ```
 
 [Back to Helpers overview](/helpers/)

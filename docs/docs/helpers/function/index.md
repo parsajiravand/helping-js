@@ -23,12 +23,12 @@ import {
 | --- | --- |
 | `resolveValueOrGetter(x, ...args)` | Call if function, else return value |
 | `executeWithCount(fn, count)` | Stops returning results after `count` calls |
-| `watchChange(getValue, fn, intervalMs?)` | `setInterval` poll; calls `fn` when reference changes |
+| `watchChange(getValue, fn, intervalMs?)` | `setInterval` poll; calls `fn` when the value changes (`Object.is`) |
 | `bindContext(fn, ctx)` | `fn.bind(ctx)` |
 | `applyFinally(asyncFn, onFinally)` | Async wrapper; runs `onFinally` after completion |
 | `joinFunctionsByResult(...fns)` | Last result wins (sequential void-ish) |
 | `joinFunctionsByNext(...fns)` | Left-to-right `r = fn(r)` reducer |
-| `mapObjectTree(obj, mapper)` | Immutable map over nested plain data |
+| `mapObjectTree(obj, mapper)` | New tree of plain objects and arrays; `mapper(value, key, parent)` runs bottom-up on every object key. Dates, Maps and class instances pass through untouched |
 
 ## Samples
 

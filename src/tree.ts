@@ -24,8 +24,10 @@ export function walkTreeData<T extends object>(
 }
 
 function cloneTreeNode<N>(node: N, childrenKey: string): N {
+  // An array is a forest (several roots): clone each tree, not just the array.
+  if (Array.isArray(node)) return node.map((n: unknown) => cloneTreeNode(n, childrenKey)) as N;
   if (node == null || typeof node !== 'object') return node;
-  const copy = (Array.isArray(node) ? node.slice() : { ...node }) as Record<string, unknown>;
+  const copy = { ...node } as Record<string, unknown>;
   const ch = copy[childrenKey];
   if (Array.isArray(ch)) {
     copy[childrenKey] = ch.map((c: unknown) => cloneTreeNode(c, childrenKey));
@@ -42,7 +44,10 @@ export class TreeData<T extends object> {
     this.childrenKey = childrenKey;
   }
 
-  /** Deep copy of the tree structure (children arrays and nodes are cloned). */
+  /**
+   * Deep copy of the tree structure: every node and children array is cloned (the root
+   * may also be an array of trees). Other values on a node are copied by reference.
+   */
   clone(): TreeData<T> {
     return new TreeData(cloneTreeNode(this.data, this.childrenKey), this.childrenKey);
   }

@@ -26,7 +26,7 @@ import {
 | `promisePin(promise)` | Returns getter for settled value / error |
 | `waitTime(ms)` | Same as `promiseTimeout(ms)` |
 | `waitFor(condition, interval?, timeout?)` | Poll async/sync predicate |
-| `retry(fn, times?, delay?)` | Retry failed async `fn` |
+| `retry(fn, times?, delay?)` | Up to `times` attempts (default 3, at least 1), `delay` ms between them; rejects with the last error |
 | `debounceTrailing(fn, wait)` | Trailing debounce |
 | `debounceImmediate(fn, wait)` | Leading + trailing pattern |
 | `executePromiseGetters(getters)` | Run in batches of 10 |

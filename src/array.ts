@@ -75,40 +75,60 @@ export function indexesOf<T>(arr: readonly T[], item: T): number[] {
   return r;
 }
 
+/**
+ * The items at each offset from `item`, one result per offset, in the same order:
+ * `getArrayItemSiblingsByOffsets(['a', 'b', 'c'], 'a', [-1, 1])` is `[undefined, 'b']`.
+ * Offsets that fall outside the array give `undefined`. Returns `[]` when `item` is not
+ * in `arr`.
+ */
 export function getArrayItemSiblingsByOffsets<T>(
   arr: readonly T[],
   item: T,
   offsets: readonly number[]
-): T[] {
+): Array<T | undefined> {
   const i = arr.indexOf(item);
   if (i < 0) return [];
-  const r: T[] = [];
-  for (const o of offsets) {
+  return offsets.map((o) => {
     const k = i + o;
-    if (k >= 0 && k < arr.length) r.push(arr[k] as T);
-  }
-  return r;
+    return k >= 0 && k < arr.length ? arr[k] : undefined;
+  });
 }
 
 export function toArrayIfNot<T>(arrOrItem: T | T[]): T[] {
   return isArray(arrOrItem) ? (arrOrItem as T[]) : [arrOrItem as T];
 }
 
-/** Split into chunks of `n` items. */
+/**
+ * Split into chunks of `n` items; the last chunk may be shorter. A fractional `n` is
+ * rounded down, and an `n` below 1 gives `[]` (like lodash `chunk`).
+ */
 export function splitArray<T>(arr: readonly T[], n: number): T[][] {
+  const size = Math.floor(n);
   const r: T[][] = [];
-  for (let i = 0; i < arr.length; i += n) {
-    r.push(arr.slice(i, i + n));
+  if (!(size >= 1)) return r;
+  for (let i = 0; i < arr.length; i += size) {
+    r.push(arr.slice(i, i + size));
   }
   return r;
 }
 
-/** Split into `groupCount` groups of (nearly) equal size. */
+/**
+ * Split into `groupCount` groups whose sizes differ by at most one, keeping the order;
+ * the larger groups come first (`groupArray([1, 2, 3, 4, 5], 4)` is
+ * `[[1, 2], [3], [4], [5]]`). Groups are empty only when there are fewer items than
+ * groups. A fractional `groupCount` is rounded down; one below 1 (or not finite) gives `[]`.
+ */
 export function groupArray<T>(arr: readonly T[], groupCount: number): T[][] {
+  const count = Math.floor(groupCount);
   const r: T[][] = [];
-  const n = Math.ceil(arr.length / groupCount);
-  for (let i = 0; i < groupCount; i++) {
-    r.push(arr.slice(i * n, (i + 1) * n));
+  if (!(count >= 1 && Number.isFinite(count))) return r;
+  const base = Math.floor(arr.length / count);
+  const extra = arr.length % count;
+  let start = 0;
+  for (let i = 0; i < count; i++) {
+    const end = start + base + (i < extra ? 1 : 0);
+    r.push(arr.slice(start, end));
+    start = end;
   }
   return r;
 }
@@ -125,8 +145,9 @@ export function arrayBetween<T>(arr: readonly T[], start: number, end: number): 
   );
 }
 
+/** Copy without the last `n` items; `[]` when `n` is at least the length. */
 export function arrayWithoutEnd<T>(arr: readonly T[], n: number): T[] {
-  return arr.slice(0, arr.length - n);
+  return arr.slice(0, Math.max(0, arr.length - n));
 }
 
 export function arrayFlat<T>(arr: readonly T[], depth = 1): T[] {

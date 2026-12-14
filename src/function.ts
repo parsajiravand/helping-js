@@ -4,6 +4,8 @@
  * @module helping-js/core/function
  */
 
+import { setOwn } from './_internal';
+
 /** Return `valueOrGetter(...args)` when it is a function, otherwise the value itself. */
 export function resolveValueOrGetter<T>(
   valueOrGetter: T | ((...args: unknown[]) => T),
@@ -27,7 +29,10 @@ export function executeWithCount<T extends unknown[]>(
   };
 }
 
-/** Poll `getValue` every `interval` ms and call `fn` on change. Returns a stop function. */
+/**
+ * Poll `getValue` every `interval` ms and call `fn` when the value changes, compared with
+ * `Object.is` (so a value that stays `NaN` is not a change). Returns a stop function.
+ */
 export function watchChange<T>(
   getValue: () => T,
   fn: (value: T) => void,
@@ -36,7 +41,7 @@ export function watchChange<T>(
   let last = getValue();
   const id = setInterval(() => {
     const cur = getValue();
-    if (cur !== last) {
+    if (!Object.is(cur, last)) {
       last = cur;
       fn(cur);
     }
@@ -87,18 +92,33 @@ export function joinFunctionsByNext(
   };
 }
 
-/** Deep-map the values of an object tree (arrays are traversed, not mapped). */
+/** Objects created by `{}`, `Object.create(null)` or another realm's `Object`. */
+function isPlainData(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value) as object | null;
+  return proto === null || Object.getPrototypeOf(proto) === null;
+}
+
+/**
+ * Deep-map a tree of plain objects and arrays into a new tree; the input is not changed.
+ *
+ * Works bottom-up, like a `JSON.parse` reviver: each nested plain object or array is
+ * rebuilt first, then `mapper(value, key, parent)` is called for every object key with
+ * that rebuilt value, where `parent` is the input object holding the key. What the
+ * mapper returns is used as is and never walked again. Array items are traversed but
+ * not passed to the mapper. Other objects (`Date`, `Map`, class instances, ...) are
+ * handed to the mapper unchanged and are not traversed. The input must not have cycles.
+ */
 export function mapObjectTree(
   obj: unknown,
   mapper: (value: unknown, key: string, parent: unknown) => unknown
 ): unknown {
-  if (obj == null || typeof obj !== 'object') return obj;
   const walk = (o: unknown): unknown => {
-    if (o == null || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map((x) => walk(x));
+    if (!isPlainData(o)) return o;
     const next: Record<string, unknown> = {};
     for (const k of Object.keys(o)) {
-      next[k] = walk(mapper((o as Record<string, unknown>)[k], k, o));
+      setOwn(next, k, mapper(walk(o[k]), k, o));
     }
     return next;
   };

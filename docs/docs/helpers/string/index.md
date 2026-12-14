@@ -26,7 +26,7 @@ import {
 | `snakeCase(str)` | `foo_bar_baz` |
 | `camelCase(str)` | `fooBarBaz` |
 | `camelToWords(str)` | Inserts spaces before capitals (string) |
-| `titleCase(str)` | Title-cases words |
+| `titleCase(str)` | Title-cases words (any Unicode letter: `élan` → `Élan`) |
 | `randString(length)` | Random alphanumeric string |
 | `reverseString(str)` | Reverses by code point (emoji stay intact) |
 

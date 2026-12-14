@@ -1,9 +1,12 @@
 /**
- * Object helpers (ported from helper-js); dotSet guards prototype pollution.
+ * Object helpers (ported from helper-js). dotSet guards prototype pollution, and the
+ * helpers that build new objects keep a `__proto__` key (e.g. from `JSON.parse`) as
+ * plain data instead of letting it replace the result's prototype.
  *
  * @module helping-js/core/object
  */
 
+import { hasOwn, setOwn } from './_internal';
 import { isPlainObject, isString } from './types';
 
 type AnyRecord = Record<PropertyKey, unknown>;
@@ -21,7 +24,7 @@ function isSafePathSegment(key: string): boolean {
  * into them.
  */
 function ownObjectAt(obj: AnyRecord, key: string): AnyRecord | undefined {
-  if (!Object.prototype.hasOwnProperty.call(obj, key)) return undefined;
+  if (!hasOwn(obj, key)) return undefined;
   const value = obj[key];
   return value !== null && (typeof value === 'object' || typeof value === 'function')
     ? (value as AnyRecord)
@@ -39,7 +42,7 @@ export function objectMap<T extends object>(
 ): Record<string, unknown> {
   const r: Record<string, unknown> = {};
   for (const k of Object.keys(obj)) {
-    r[k] = fn((obj as AnyRecord)[k] as T[keyof T], k as keyof T);
+    setOwn(r, k, fn((obj as AnyRecord)[k] as T[keyof T], k as keyof T));
   }
   return r;
 }
@@ -48,7 +51,7 @@ export function objectMap<T extends object>(
 export function objectOnly<T extends object>(obj: T, keys: readonly (keyof T)[]): Partial<T> {
   const r: Partial<T> = {};
   for (const k of keys) {
-    if (Object.prototype.hasOwnProperty.call(obj, k)) r[k] = obj[k];
+    if (hasOwn(obj, k)) setOwn(r, k, obj[k]);
   }
   return r;
 }
@@ -58,7 +61,7 @@ export function objectExcept<T extends object>(obj: T, keys: readonly (keyof T)[
   const set = new Set<PropertyKey>(keys);
   const r: Partial<T> = {};
   for (const k of Object.keys(obj) as (keyof T)[]) {
-    if (!set.has(k)) r[k] = obj[k];
+    if (!set.has(k)) setOwn(r, k, obj[k]);
   }
   return r;
 }
@@ -106,8 +109,9 @@ export function dotGet(obj: unknown, path: string | readonly string[]): unknown 
  * values. Existing objects along the path, arrays included, are written into
  * (`dotSet({ a: [1, 2] }, 'a.0', 9)` gives `{ a: [9, 2] }`).
  *
- * Paths containing `__proto__`, `constructor` or `prototype` are ignored, and inherited
- * properties are shadowed rather than mutated (prototype-pollution guard).
+ * Paths containing `__proto__`, `constructor` or `prototype` are ignored as a whole
+ * (nothing along them is created), and inherited properties are shadowed rather than
+ * mutated (prototype-pollution guard).
  */
 export function dotSet<T extends object>(
   obj: T,
@@ -116,11 +120,10 @@ export function dotSet<T extends object>(
 ): T {
   if (!path) return obj;
   const parts = isString(path) ? path.split('.') : path;
-  if (parts.length === 0) return obj;
+  if (parts.length === 0 || !parts.every(isSafePathSegment)) return obj;
   let cur = obj as AnyRecord;
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string;
-    if (!isSafePathSegment(key)) return obj;
     let next = ownObjectAt(cur, key);
     if (!next) {
       next = {};
@@ -128,26 +131,21 @@ export function dotSet<T extends object>(
     }
     cur = next;
   }
-  const last = parts[parts.length - 1] as string;
-  if (!isSafePathSegment(last)) return obj;
-  cur[last] = value;
+  cur[parts[parts.length - 1] as string] = value;
   return obj;
 }
 
 /** Delete a nested value (same path syntax and pollution guard as {@link dotSet}). */
 export function unset<T extends object>(obj: T, path: string | readonly string[]): T {
   const parts = isString(path) ? path.split('.') : path;
-  if (parts.length === 0) return obj;
+  if (parts.length === 0 || !parts.every(isSafePathSegment)) return obj;
   let cur = obj as AnyRecord;
   for (let i = 0; i < parts.length - 1; i++) {
-    const key = parts[i] as string;
-    if (!isSafePathSegment(key)) return obj;
-    const next = ownObjectAt(cur, key);
+    const next = ownObjectAt(cur, parts[i] as string);
     if (!next) return obj;
     cur = next;
   }
   const last = parts[parts.length - 1] as string;
-  if (!isSafePathSegment(last)) return obj;
   // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- deleting a caller-chosen key is the point of `unset`
   delete cur[last];
   return obj;
@@ -165,7 +163,7 @@ export function objectAssignField(
   field: string
 ): <T extends object>(target: T, source: Partial<T>) => T {
   return <T extends object>(target: T, source: Partial<T>): T => {
-    if (source && Object.prototype.hasOwnProperty.call(source, field)) {
+    if (source && hasOwn(source, field)) {
       (target as AnyRecord)[field] = (source as AnyRecord)[field];
     }
     return target;
@@ -176,7 +174,7 @@ export function objectAssignField(
 export function withoutUndefined<T extends object>(obj: T): Partial<T> {
   const r: Partial<T> = {};
   for (const k of Object.keys(obj) as (keyof T)[]) {
-    if (obj[k] !== undefined) r[k] = obj[k];
+    if (obj[k] !== undefined) setOwn(r, k, obj[k]);
   }
   return r;
 }
@@ -197,18 +195,18 @@ export function mapObjects<T extends object>(
 ): Record<string, T> {
   const r: Record<string, T> = {};
   for (const item of arr) {
-    (r as Record<PropertyKey, T>)[item[keyField] as PropertyKey] = item;
+    setOwn(r, item[keyField] as PropertyKey, item);
   }
   return r;
 }
 
-/** Group rows by `keyFn(row)`. */
+/** Group rows by `keyFn(row)`. Any key works, including `constructor` and `__proto__`. */
 export function joinRows<T>(rows: readonly T[], keyFn: (row: T) => string): Record<string, T[]> {
   const r: Record<string, T[]> = {};
   for (const row of rows) {
     const k = keyFn(row);
-    if (!r[k]) r[k] = [];
-    r[k].push(row);
+    if (hasOwn(r, k)) (r[k] as T[]).push(row);
+    else setOwn(r, k, [row]);
   }
   return r;
 }

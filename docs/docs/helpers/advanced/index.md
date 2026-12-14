@@ -22,10 +22,10 @@ import {
 | --- | --- |
 | `binarySearch(arr, target, compare?)` | Index or `-1` (numeric order default) |
 | `ArrayKeyMap` | `set(item)`, `get(key)` by `keyFn(item)` |
-| `Cache` | LRU-ish `get`/`set` with max size |
+| `Cache` | LRU cache: `has`/`get`/`set`, max size (default 100) |
 | `attachCache(fn, cache?)` | Memoize by `JSON.stringify(args)` |
 | `easeInOutQuad(t)` | Easing for `t` in `[0,1]` |
-| `resolveArgsByType(args, types)` | Simple overload-style parsing |
+| `resolveArgsByType(args, types)` | Overload-style parsing by `typeof` name |
 | `windowLoaded()` | Resolves when `load` fired or already complete; no-op in Node |
 
 ## Samples
