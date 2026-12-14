@@ -304,7 +304,7 @@
     "test:coverage": "vitest run --coverage",
     "size": "size-limit",
     "smoke": "node scripts/smoke-test.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build && npm run lint:package && npm run size",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build && npm run smoke && npm run lint:package && npm run size",
     "prepack": "npm run build"
   },
   "devDependencies": {
