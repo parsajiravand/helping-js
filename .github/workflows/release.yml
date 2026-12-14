@@ -1,0 +1,67 @@
+name: Release
+
+# Publishing a GitHub Release (tag "vX.Y.Z" matching package.json) publishes to npm.
+# Pre-releases go to the "next" dist-tag, so `npm install helping-js` never picks them up.
+#
+# Authentication, in order of preference:
+#   1. npm trusted publishing (OIDC): no secret needed. Configure it once on npmjs.com
+#      (package settings > Trusted publisher > GitHub Actions) with workflow "release.yml"
+#      and environment "npm".
+#   2. Fallback: an npm granular access token stored as the NPM_TOKEN repository secret.
+# Either way the package is published with a signed provenance attestation.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Add required reviewers to this environment (Settings > Environments) to
+    # make every publish wait for a manual approval.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # OIDC for trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          # No dependency cache here: a publish job should not restore files that
+          # another workflow run could have written (cache poisoning).
+
+      - name: Use the latest npm (trusted publishing needs npm 11.5.1 or newer)
+        run: npm install --global npm@latest
+
+      - run: npm ci
+
+      - name: Check that the release tag matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Release tag '$TAG' does not match package.json version 'v$version'."
+            exit 1
+          fi
+
+      - name: Run all checks (lint, types, tests, build, smoke, package, size)
+        run: npm run check
+
+      - name: Publish
+        env:
+          DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public --tag "$DIST_TAG"

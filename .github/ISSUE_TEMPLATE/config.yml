@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://helping-js.netlify.app
+    about: Usage, API tables and examples for every module.
+  - name: Report a security vulnerability
+    url: https://github.com/parsajiravand/helping-js/security/advisories/new
+    about: Please report security problems privately, not as public issues.

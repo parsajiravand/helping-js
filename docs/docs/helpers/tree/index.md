@@ -13,7 +13,7 @@ import { walkTreeData, TreeData } from 'helping-js/core/tree'
 | Export | Role |
 | --- | --- |
 | `walkTreeData(root, childrenKey, visitor)` | `(node, parent, depth) => void` |
-| `TreeData(data, childrenKey?)` | Holds tree root; default `childrenKey` is `'children'` |
+| `TreeData(data, childrenKey?)` | Holds a tree root (or an array of roots); default `childrenKey` is `'children'`; `clone()` copies every node |
 | `tree.clone()` | Deep-clone via `childrenKey` |
 
 ## Samples

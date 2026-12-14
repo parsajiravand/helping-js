@@ -483,19 +483,19 @@ import { RX_EMAIL, RX_URL } from 'helping-js/core/regex';
 
 ## CDN (browser ESM)
 
-For browser-only usage without a bundler. Pin a version in production (e.g. `helping-js@2`).
+For browser-only usage without a bundler. Import the ES module build (`.mjs` files) and pin an exact version in production (e.g. `helping-js@3.1.0`).
 
 ### Types and regex
 
 ```javascript
-import { isString } from 'https://unpkg.com/helping-js/core/types.js';
-import { RX_EMAIL } from 'https://unpkg.com/helping-js/core/regex.js';
+import { isString } from 'https://unpkg.com/helping-js@3/core/types.mjs';
+import { RX_EMAIL } from 'https://unpkg.com/helping-js@3/core/regex.mjs';
 ```
 
 ### Form preset (validate + rules)
 
 ```javascript
-import { validate, RX_EMAIL, isNumber } from 'https://unpkg.com/helping-js/preset/form.js';
+import { validate, RX_EMAIL, isNumber } from 'https://unpkg.com/helping-js@3/core/preset/form.mjs';
 
 const result = validate(
   { email: 'user@example.com', age: 25 },

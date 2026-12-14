@@ -31,9 +31,9 @@ import {
 | Function | Role |
 | --- | --- |
 | `arrayAt(arr, n)` | Supports negative indices |
-| `arrayDiff(a, b)` | Sorted multiset diff `[onlyInA, onlyInB]` |
-| `splitArray(arr, n)` | Fixed-size chunks |
-| `groupArray(arr, getMark)` | `Map` of groups |
+| `arrayDiff(a, b)` | Multiset diff `[onlyInA, onlyInB]`, duplicates kept; any order (SameValueZero, like `includes`) |
+| `splitArray(arr, n)` | Chunks of `n` items (the last may be shorter); `[]` when `n` is below 1 |
+| `groupArray(arr, groupCount)` | `groupCount` groups whose sizes differ by at most one |
 | `arrayDistinct(arr)` | Unique values (Set) |
 | `arrayWithout(arr, ...items)` | Exclude values |
 
@@ -52,10 +52,11 @@ const page0 = pages[0] ?? []
 const ids = arrayDistinct(rawIds)
 ```
 
-**Sorted diff (inputs must be sorted)**
+**Multiset diff (any order, duplicates counted)**
 
 ```javascript
-const [onlyLeft, onlyRight] = arrayDiff([1, 2, 2], [2, 3])
+const [onlyLeft, onlyRight] = arrayDiff([2, 1, 2], [3, 2])
+// onlyLeft: [1, 2], onlyRight: [3]
 ```
 
 **React: normalise prop to array**
@@ -72,6 +73,7 @@ const list = toArrayIfNot(props.id) // string | string[] -> string[]
 import { getArrayItemSiblingsByOffsets } from 'helping-js/core/array'
 
 const [prev, next] = getArrayItemSiblingsByOffsets(rows, activeRow, [-1, 1])
+// prev is undefined on the first row, next on the last
 ```
 
 [Back to Helpers overview](/helpers/)

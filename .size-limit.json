@@ -1,0 +1,47 @@
+[
+  { "name": "Everything (all modules)", "path": "core/*.mjs", "limit": "13 kB" },
+  { "name": "helping-js (main entry)", "path": "core/types.mjs", "import": "*", "limit": "1 kB" },
+  {
+    "name": "isString alone (tree-shaken)",
+    "path": "core/types.mjs",
+    "import": "{ isString }",
+    "limit": "100 B"
+  },
+  {
+    "name": "core/regex (all patterns)",
+    "path": "core/regex.mjs",
+    "import": "*",
+    "limit": "2.6 kB"
+  },
+  {
+    "name": "RX_EMAIL alone (tree-shaken)",
+    "path": "core/regex.mjs",
+    "import": "{ RX_EMAIL }",
+    "limit": "100 B"
+  },
+  {
+    "name": "RX_TRIM_RIGHT alone (tree-shaken)",
+    "path": "core/regex.mjs",
+    "import": "{ RX_TRIM_RIGHT }",
+    "limit": "150 B"
+  },
+  {
+    "name": "core/phones-regex (all patterns)",
+    "path": "core/phones-regex.mjs",
+    "import": "*",
+    "limit": "2.3 kB"
+  },
+  {
+    "name": "core/currencies-regex (all patterns)",
+    "path": "core/currencies-regex.mjs",
+    "import": "*",
+    "limit": "700 B"
+  },
+  { "name": "preset/form", "path": "core/preset/form.mjs", "import": "*", "limit": "650 B" },
+  {
+    "name": "validate alone",
+    "path": "core/validate.mjs",
+    "import": "{ validate }",
+    "limit": "250 B"
+  }
+]

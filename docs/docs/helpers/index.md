@@ -27,18 +27,18 @@ Optional modules beyond **types**, **regex**, and **validate**. Tree-shake by im
 
 | Subpath | What it gives you |
 | --- | --- |
-| [core/number](https://github.com/parsajiravand/helping-js/blob/master/src/number.js) | `randInt`, `randChoice`, `between`, `notLessThan`, `notGreaterThan`, `strPad` |
-| [core/string](https://github.com/parsajiravand/helping-js/blob/master/src/string.js) | `camelCase`, `kebabCase`, `snakeCase`, `studlyCase`, `titleCase`, `camelToWords`, `randString`, `reverseString` |
-| [core/value](https://github.com/parsajiravand/helping-js/blob/master/src/value.js) | `isEmptyValue` — treats `null`, `undefined`, `''`, `[]`, `{}`, `false`, `0`, `NaN` as empty |
-| [core/array](https://github.com/parsajiravand/helping-js/blob/master/src/array.js) | `arrayRemove`, `arrayDiff`, `splitArray`, `groupArray`, `arrayDistinct`, `arrayFlat`, `toArrayIfNot`, … |
-| [core/object](https://github.com/parsajiravand/helping-js/blob/master/src/object.js) | `dotGet`, `dotSet` (blocks `__proto__` / `constructor` / `prototype` paths), `objectOnly`, `objectExcept`, `cloneObject`, … |
-| [core/function](https://github.com/parsajiravand/helping-js/blob/master/src/function.js) | `resolveValueOrGetter`, `bindContext`, `mapObjectTree`, composition helpers |
-| [core/async](https://github.com/parsajiravand/helping-js/blob/master/src/async.js) | `debounceTrailing`, `debounceImmediate`, `retry`, `promiseTimeout`, `executePromiseGetters`, … |
-| [core/url](https://github.com/parsajiravand/helping-js/blob/master/src/url.js) | `pathJoin` (Node-safe), `getUrlParam` (optional URL string or current page in the browser) |
-| [core/date](https://github.com/parsajiravand/helping-js/blob/master/src/date.js) | `cloneDate`, `addDate`, `getMonthStart` / `getMonthEnd`, `getCalendar`, `parseISO`, `isIsoFormat` |
-| [core/advanced](https://github.com/parsajiravand/helping-js/blob/master/src/advanced.js) | `binarySearch`, `Cache`, `ArrayKeyMap`, `attachCache`, `easeInOutQuad`, `windowLoaded`, … |
-| [core/tree](https://github.com/parsajiravand/helping-js/blob/master/src/tree.js) | `walkTreeData`, `TreeData` with safe `clone()` |
-| [core/dom](https://github.com/parsajiravand/helping-js/blob/master/src/dom.js) | **Browser only** — `on`, `off`, `addClass`, `viewportPositionToFixed`, … Do not import in pure Node SSR bundles. |
+| [core/number](https://github.com/parsajiravand/helping-js/blob/master/src/number.ts) | `randInt`, `randChoice`, `between`, `notLessThan`, `notGreaterThan`, `strPad` |
+| [core/string](https://github.com/parsajiravand/helping-js/blob/master/src/string.ts) | `camelCase`, `kebabCase`, `snakeCase`, `studlyCase`, `titleCase`, `camelToWords`, `randString`, `reverseString` |
+| [core/value](https://github.com/parsajiravand/helping-js/blob/master/src/value.ts) | `isEmptyValue` — treats `null`, `undefined`, `''`, `[]`, `{}`, `false`, `0`, `NaN` as empty |
+| [core/array](https://github.com/parsajiravand/helping-js/blob/master/src/array.ts) | `arrayRemove`, `arrayDiff`, `splitArray`, `groupArray`, `arrayDistinct`, `arrayFlat`, `toArrayIfNot`, … |
+| [core/object](https://github.com/parsajiravand/helping-js/blob/master/src/object.ts) | `dotGet`, `dotSet` (blocks `__proto__` / `constructor` / `prototype` paths), `objectOnly`, `objectExcept`, `cloneObject`, … |
+| [core/function](https://github.com/parsajiravand/helping-js/blob/master/src/function.ts) | `resolveValueOrGetter`, `bindContext`, `mapObjectTree`, composition helpers |
+| [core/async](https://github.com/parsajiravand/helping-js/blob/master/src/async.ts) | `debounceTrailing`, `debounceImmediate`, `retry`, `promiseTimeout`, `executePromiseGetters`, … |
+| [core/url](https://github.com/parsajiravand/helping-js/blob/master/src/url.ts) | `pathJoin` (Node-safe), `getUrlParam` (optional URL string or current page in the browser) |
+| [core/date](https://github.com/parsajiravand/helping-js/blob/master/src/date.ts) | `cloneDate`, `addDate`, `getMonthStart` / `getMonthEnd`, `getCalendar`, `parseISO`, `isIsoFormat` |
+| [core/advanced](https://github.com/parsajiravand/helping-js/blob/master/src/advanced.ts) | `binarySearch`, `Cache`, `ArrayKeyMap`, `attachCache`, `easeInOutQuad`, `windowLoaded`, … |
+| [core/tree](https://github.com/parsajiravand/helping-js/blob/master/src/tree.ts) | `walkTreeData`, `TreeData` with safe `clone()` |
+| [core/dom](https://github.com/parsajiravand/helping-js/blob/master/src/dom.ts) | **Browser only** — `on`, `off`, `addClass`, `viewportPositionToFixed`, … Do not import in pure Node SSR bundles. |
 
 Naming conflicts with other libraries: `core/types` keeps existing semantics (`isNumber`, `isNumeric`, …). See [HELPER_INVENTORY.md](https://github.com/parsajiravand/helping-js/blob/master/docs/HELPER_INVENTORY.md).
 

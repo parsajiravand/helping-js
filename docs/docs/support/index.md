@@ -16,9 +16,9 @@ var { HAS_WINDOW_SUPPORT } = require('helping-js/core/support')
 
 console.log(HAS_WINDOW_SUPPORT) // true
 ```
-3. You can use from CDN (ESM only)
+3. You can use it from a CDN (ES modules, `.mjs` files; pin an exact version in production)
 ```javascript
-import { HAS_WINDOW_SUPPORT } from 'https://unpkg.com/helping-js/core/support.js'
+import { HAS_WINDOW_SUPPORT } from 'https://unpkg.com/helping-js@3/core/support.mjs'
 
 console.log(HAS_WINDOW_SUPPORT) // true
 ```

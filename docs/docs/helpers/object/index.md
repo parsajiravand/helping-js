@@ -1,6 +1,6 @@
 # Object (`helping-js/core/object`)
 
-Pick/omit, deep path get/set, JSON clone, and iteration over plain objects. **`dotSet` rejects `__proto__`, `constructor`, and `prototype` segments** to avoid prototype pollution.
+Pick/omit, deep path get/set, JSON clone, and iteration over plain objects. **`dotSet` and `unset` reject `__proto__`, `constructor`, and `prototype` segments and never write through inherited properties**, to avoid prototype pollution.
 
 ## Imports
 
@@ -30,7 +30,7 @@ import {
 | Function | Role |
 | --- | --- |
 | `dotGet(obj, path)` | `path` string (`'a.b'`) or array of keys |
-| `dotSet(obj, path, value)` | Creates nested plain objects; unsafe keys no-op |
+| `dotSet(obj, path, value)` | Creates missing levels as plain objects; writes into existing arrays and objects; unsafe keys no-op |
 | `objectOnly(obj, keys)` | Pick existing keys |
 | `objectExcept(obj, keys)` | Omit keys |
 | `cloneObject(obj)` | `JSON.parse(JSON.stringify(obj))` |

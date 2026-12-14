@@ -2,30 +2,88 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [master]
   pull_request:
-    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  quality:
+    name: Lint, types, tests, build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Install
-        run: npm ci
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+      - name: Check package exports and types (publint, attw)
+        run: npm run lint:package
+      - name: Check bundle size
+        run: npm run size
+      - name: Smoke test the build (self-reference)
+        run: npm run smoke
 
-      - name: Lint
-        run: npm run lint
+      - name: Pack
+        run: npm pack
 
-      - name: Test
-        run: npm run test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: helping-js-*.tgz
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Build
-        run: npm run build
+  smoke:
+    # Installs the packed tarball, without devDependencies, on every supported
+    # Node.js version and loads every entry point through require() and import().
+    name: Smoke test (Node.js ${{ matrix.node }})
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/smoke-test.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install the tarball into an empty project
+        run: |
+          consumer="$RUNNER_TEMP/consumer"
+          mkdir -p "$consumer"
+          cp scripts/smoke-test.mjs "$consumer/"
+          tarball="$(ls "$GITHUB_WORKSPACE"/helping-js-*.tgz)"
+          cd "$consumer"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$tarball"
+
+      - name: Run the smoke test
+        working-directory: ${{ runner.temp }}/consumer
+        run: node smoke-test.mjs
