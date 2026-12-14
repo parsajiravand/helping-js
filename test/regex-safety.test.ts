@@ -61,13 +61,26 @@ const KNOWN_QUADRATIC = new Set([
 const linear = patterns.filter(([name]) => !KNOWN_QUADRATIC.has(name));
 const quadratic = patterns.filter(([name]) => KNOWN_QUADRATIC.has(name));
 
-function expectFast(name: string, rx: RegExp, inputs: readonly string[], budgetMs: number) {
-  for (const input of inputs) {
+/**
+ * Time `rx.test(input)`. A run over budget is repeated (up to three runs in all) and the
+ * fastest counts, so a GC pause or a busy machine cannot fail a linear pattern, while a
+ * backtracking one is slow on every run.
+ */
+function fastestRun(rx: RegExp, input: string, budgetMs: number): number {
+  let fastest = Infinity;
+  for (let run = 0; run < 3 && fastest >= budgetMs; run++) {
     rx.lastIndex = 0;
     const start = performance.now();
     rx.test(input);
-    const elapsed = performance.now() - start;
-    rx.lastIndex = 0;
+    fastest = Math.min(fastest, performance.now() - start);
+  }
+  rx.lastIndex = 0;
+  return fastest;
+}
+
+function expectFast(name: string, rx: RegExp, inputs: readonly string[], budgetMs: number) {
+  for (const input of inputs) {
+    const elapsed = fastestRun(rx, input, budgetMs);
     expect(
       elapsed,
       `${name} took ${elapsed.toFixed(1)} ms on ${JSON.stringify(input.slice(0, 8))}…`

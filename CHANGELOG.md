@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `validate` accepts any object type (so interface-typed data type-checks) and treats `null` or `undefined` data as an empty object.
 - `RX_EMAIL` rejects empty domain labels (`a@b..c`).
 - `RX_HTML_TAG*` accept tag names with digits and hyphens (`h1`, `my-element`) and require whitespace before attributes.
-- Tooling: tsdown build, Vitest with unit tests for every module and enforced coverage thresholds, ESLint 10, publint and Are the Types Wrong checks, size budgets, CI on Node.js 18 to 26, and npm releases with provenance.
+- Tooling: tsdown build, Vitest with unit tests for every module except the browser-only `core/dom`, enforced coverage thresholds, ESLint 10, publint and Are the Types Wrong checks, size budgets, CI on Node.js 18 to 26, and npm releases with provenance.
 
 ### Deprecated
 

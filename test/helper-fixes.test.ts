@@ -10,11 +10,15 @@ import { promisePin } from '../src/async';
 import { validate } from '../src/validate';
 import { isEvent, isFile } from '../src/types';
 
-/** Milliseconds taken by `fn`. */
+/** Milliseconds taken by `fn`: the fastest of three runs, so one GC pause cannot fail a test. */
 function timeIt(fn: () => unknown): number {
-  const start = performance.now();
-  fn();
-  return performance.now() - start;
+  let fastest = Infinity;
+  for (let run = 0; run < 3; run++) {
+    const start = performance.now();
+    fn();
+    fastest = Math.min(fastest, performance.now() - start);
+  }
+  return fastest;
 }
 
 describe('arrayDiff', () => {

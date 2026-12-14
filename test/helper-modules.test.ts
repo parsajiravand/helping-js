@@ -121,6 +121,10 @@ describe('url', () => {
   it('getUrlParam parses url string', () => {
     expect(getUrlParam('q', 'https://ex.com/?q=hi')).toBe('hi');
   });
+
+  it('getUrlParam returns undefined for a URL that cannot be parsed', () => {
+    expect(getUrlParam('q', 'http://[')).toBeUndefined();
+  });
 });
 
 describe('date', () => {
