@@ -1,5 +1,5 @@
 /**
- * Array helpers (ported from helper-js; arrayDiff second branch aligned with first).
+ * Array helpers (ported from helper-js).
  *
  * @module helping-js/core/array
  */
@@ -36,43 +36,34 @@ export function arrayLast<T>(arr: readonly T[]): T | undefined {
 }
 
 /**
- * Compare two sorted arrays; returns [onlyInA, onlyInB] with multiplicity preserved.
+ * Multiset difference of two arrays: `[onlyInA, onlyInB]`, keeping duplicates
+ * (`arrayDiff([1, 1, 2], [1, 2, 2])` is `[[1], [2]]`).
+ *
+ * Inputs do not need to be sorted. Items are compared with SameValueZero (like
+ * `Array#includes`), so `NaN` matches `NaN` and objects match by reference.
+ * Each result keeps the order of its source array. Runs in O(a.length + b.length).
  */
 export function arrayDiff<T>(a: readonly T[], b: readonly T[]): [T[], T[]] {
-  const r1: T[] = [];
-  const r2: T[] = [];
-  let ia = 0;
-  let ib = 0;
-  while (ia < a.length && ib < b.length) {
-    const va = a[ia] as T;
-    const vb = b[ib] as T;
-    if (va < vb) {
-      r1.push(va);
-      ia++;
-    } else if (va > vb) {
-      r2.push(vb);
-      ib++;
-    } else {
-      let na = 0;
-      let nb = 0;
-      while (ia + na < a.length && a[ia + na] === va) na++;
-      while (ib + nb < b.length && b[ib + nb] === vb) nb++;
-      const diff = na - nb;
-      const item = va;
-      ia += na;
-      ib += nb;
-      if (diff < 0) {
-        if (diff === -1) r1.push(item);
-        else r1.push(...new Array<T>(-diff).fill(item));
-      } else if (diff > 0) {
-        if (diff === 1) r2.push(item);
-        else r2.push(...new Array<T>(diff).fill(item));
-      }
+  // How many occurrences of each value in `b` are still unmatched.
+  const unmatched = new Map<T, number>();
+  for (const item of b) unmatched.set(item, (unmatched.get(item) ?? 0) + 1);
+
+  const onlyInA: T[] = [];
+  for (const item of a) {
+    const n = unmatched.get(item);
+    if (n) unmatched.set(item, n - 1);
+    else onlyInA.push(item);
+  }
+
+  const onlyInB: T[] = [];
+  for (const item of b) {
+    const n = unmatched.get(item);
+    if (n) {
+      unmatched.set(item, n - 1);
+      onlyInB.push(item);
     }
   }
-  if (ia < a.length) r1.push(...a.slice(ia));
-  if (ib < b.length) r2.push(...b.slice(ib));
-  return [r1, r2];
+  return [onlyInA, onlyInB];
 }
 
 /** All indexes at which `item` occurs. */

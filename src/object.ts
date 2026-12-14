@@ -14,6 +14,20 @@ function isSafePathSegment(key: string): boolean {
   return !PROTO_POLLUTION_KEYS.has(key);
 }
 
+/**
+ * The value stored under an own `key` of `obj` if it is an object (arrays and class
+ * instances included); otherwise `undefined`. Values reached only through the prototype
+ * chain are shared with other objects (or are built-ins), so path writes never descend
+ * into them.
+ */
+function ownObjectAt(obj: AnyRecord, key: string): AnyRecord | undefined {
+  if (!Object.prototype.hasOwnProperty.call(obj, key)) return undefined;
+  const value = obj[key];
+  return value !== null && (typeof value === 'object' || typeof value === 'function')
+    ? (value as AnyRecord)
+    : undefined;
+}
+
 /** Deep clone via JSON (drops functions/undefined, stringifies Dates). */
 export function cloneObject<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj)) as T;
@@ -88,8 +102,12 @@ export function dotGet(obj: unknown, path: string | readonly string[]): unknown 
 }
 
 /**
- * Write a nested value, creating intermediate objects. Paths containing
- * `__proto__`, `constructor` or `prototype` are ignored (prototype-pollution guard).
+ * Write a nested value, creating plain objects for missing (or primitive) intermediate
+ * values. Existing objects along the path, arrays included, are written into
+ * (`dotSet({ a: [1, 2] }, 'a.0', 9)` gives `{ a: [9, 2] }`).
+ *
+ * Paths containing `__proto__`, `constructor` or `prototype` are ignored, and inherited
+ * properties are shadowed rather than mutated (prototype-pollution guard).
  */
 export function dotSet<T extends object>(
   obj: T,
@@ -103,8 +121,12 @@ export function dotSet<T extends object>(
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string;
     if (!isSafePathSegment(key)) return obj;
-    if (cur[key] == null || !isPlainObject(cur[key])) cur[key] = {};
-    cur = cur[key] as AnyRecord;
+    let next = ownObjectAt(cur, key);
+    if (!next) {
+      next = {};
+      cur[key] = next;
+    }
+    cur = next;
   }
   const last = parts[parts.length - 1] as string;
   if (!isSafePathSegment(last)) return obj;
@@ -120,8 +142,9 @@ export function unset<T extends object>(obj: T, path: string | readonly string[]
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string;
     if (!isSafePathSegment(key)) return obj;
-    if (cur[key] == null) return obj;
-    cur = cur[key] as AnyRecord;
+    const next = ownObjectAt(cur, key);
+    if (!next) return obj;
+    cur = next;
   }
   const last = parts[parts.length - 1] as string;
   if (!isSafePathSegment(last)) return obj;

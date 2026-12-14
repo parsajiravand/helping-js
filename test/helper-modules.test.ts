@@ -58,9 +58,8 @@ describe('value', () => {
 });
 
 describe('array', () => {
-  it('arrayDiff mirrors diff branches (symmetric single vs spread)', () => {
-    const [r1, r2] = arrayDiff([1, 1, 2], [1, 2, 2]);
-    expect(r1.length + r2.length).toBeGreaterThan(0);
+  it('arrayDiff returns [onlyInA, onlyInB] with multiplicity', () => {
+    expect(arrayDiff([1, 1, 2], [1, 2, 2])).toEqual([[1], [2]]);
   });
 
   it('splitArray', () => {

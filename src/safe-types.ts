@@ -27,7 +27,14 @@ export const SVGElement: typeof globalThis.SVGElement | (new () => object) = HAS
   ? window.SVGElement
   : class SVGElement extends Element {};
 
+/**
+ * The global `File` class: browsers, Deno, Bun and Node.js 20+ all provide one.
+ * Older runtimes get an inert placeholder that nothing is an instance of.
+ */
 /* istanbul ignore next */
-export const File: typeof globalThis.File | (new () => object) = HAS_WINDOW_SUPPORT
-  ? window.File
-  : class File extends Object {};
+export const File: typeof globalThis.File | (new () => object) =
+  typeof globalThis !== 'undefined' && typeof globalThis.File === 'function'
+    ? globalThis.File
+    : HAS_WINDOW_SUPPORT
+      ? window.File
+      : class File extends Object {};

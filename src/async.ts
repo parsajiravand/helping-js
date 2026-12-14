@@ -22,6 +22,7 @@ export function promiseTimeout<T>(ms: number, value?: T): Promise<T> {
  */
 export function promisePin<T>(promise: PromiseLike<T>): () => T | undefined {
   let settled = false;
+  let failed = false;
   let result: T | undefined;
   let err: unknown;
   promise.then(
@@ -31,12 +32,14 @@ export function promisePin<T>(promise: PromiseLike<T>): () => T | undefined {
     },
     (e: unknown) => {
       settled = true;
+      failed = true;
       err = e;
     }
   );
   return (): T | undefined => {
     if (!settled) return undefined;
-    if (err) throw err;
+    // A flag, not `if (err)`: falsy rejection reasons (`0`, `''`, `undefined`) still throw.
+    if (failed) throw err;
     return result;
   };
 }
@@ -127,7 +130,12 @@ export async function executePromiseGetters<T>(
   return results;
 }
 
-/** Run `fn` repeatedly with `interval` ms pauses. Returns a stop function. */
+/**
+ * Run `fn` repeatedly with `interval` ms pauses. Returns a stop function.
+ *
+ * If `fn` throws or rejects, the loop stops and the error surfaces as an unhandled
+ * rejection; catch inside `fn` to keep polling through failures.
+ */
 export function continuous(fn: () => void | Promise<void>, interval: number): () => void {
   let stopped = false;
   const run = async (): Promise<void> => {

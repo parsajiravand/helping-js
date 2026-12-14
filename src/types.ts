@@ -67,7 +67,9 @@ export const isPlainObject = (obj: unknown): obj is Record<string, unknown> =>
 
 export const isDate = (value: unknown): value is Date => value instanceof Date;
 
-export const isEvent = (value: unknown): value is Event => value instanceof Event;
+/** `false` (instead of a ReferenceError) in runtimes without a global `Event`. */
+export const isEvent = (value: unknown): value is Event =>
+  typeof Event !== 'undefined' && value instanceof Event;
 
 export const isFile = (value: unknown): value is File => value instanceof SafeFile;
 
