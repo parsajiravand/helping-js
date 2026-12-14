@@ -75,27 +75,27 @@ if (RX_HREF.test(value)) {
 | Regexp Replace      | RX_REGEXP_REPLACE               | `/[-/\\^$*+?.()\|[\]{}]/g` | `a.b*c` | Characters to escape before building a RegExp: `str.replace(RX_REGEXP_REPLACE, '\\$&')` |
 | Encode Reverse      | RX_ENCODE_REVERSE               | `/[!'()*]/g` | `it's (ok)*` | Characters `encodeURIComponent` leaves unescaped: `! ' ( ) *` |
 | Query Start         | RX_QUERY_START                  | `/^(\?\|#\|&)/` | `?page=2` | Leading `?`, `#` or `&` of a query string |
-| Spaces              | RX_SPACES                       |  `/[\s\uFEFF\xA0]+/g`        | `[s\uFEFF\xA0]`   | Get spaces                                    |
-| Space Split         | RX_SPACE_SPLIT                  |  `/\s+/`                     | `s+`              | First split spaces                            |
+| Spaces              | RX_SPACES                       |  `/[\s\uFEFF\xA0]+/g`        | `hello world` | Runs of whitespace, including no-break space and BOM |
+| Space Split         | RX_SPACE_SPLIT                  |  `/\s+/`                     | `hello world` | Whitespace run, for splitting words |
 | Start Space Word    | RX_START_SPACE_WORD             | `/(\s\|^)(\w)/g`             | `test`            | Get start space+charchter space charachters  |
-| Trim Left           | RX_TRIM_LEFT                    |  `/^\s+/`                    | `s+`              | Get spaces from start                         |
-| Trim Right          | RX_TRIM_RIGHT                   | `/(?<!\s)\s+$/`              | `s+`              | Get spaces from end                           |
+| Trim Left           | RX_TRIM_LEFT                    |  `/^\s+/`                    | `  text` | Whitespace at the start |
+| Trim Right          | RX_TRIM_RIGHT                   | `/(?<!\s)\s+$/`              | `text  ` | Whitespace at the end |
 | Underscore          | RX_UNDERSCORE                   |  `/_/g`                      | `_`               | Get _                                         |
-| Un Kebab            | RX_UN_KEBAB                     | `/-(\w)/g`                   | `-\w`             | Get -+charchter charchter                     |
+| Un Kebab            | RX_UN_KEBAB                     | `/-(\w)/g`                   | `foo-bar` | A dash and the character after it (for un-kebab-casing) |
 | Date                | RX_DATE                         | `/^\d+-\d\d?-\d\d?(?:\s\|T\|$)/` | `1999-01-20T22:51:49.118Z` | Get time first slice |
 | Time                | RX_TIME                         | `/^([0-1]?[0-9]\|2[0-3]):[0-5]?[0-9](:[0-5]?[0-9])?$/` | `13:00:00` | Time string RegEx (optional seconds) |
-| Href                | RX_HREF                         |  `/^.*(#[^#]+)$/`            | `www.google.com`  | HREFs must end with a hash followed by at least one non-hash character |
+| Href                | RX_HREF                         |  `/^.*(#[^#]+)$/`            | `https://example.com/docs#install` | Link ending in a `#hash` (group 1 = the hash) |
 | Encoded Comma       | RX_ENCODED_COMMA                |  `/%2C/g`                    | `%2C`            | Encoded comma                                 |
-| Aspect              | RX_ASPECT                       |  `/^\d+(\.\d*)?[/:]\d+(\.\d*)?$/` | `1.5`         | Aspect                                        |
+| Aspect              | RX_ASPECT                       |  `/^\d+(\.\d*)?[/:]\d+(\.\d*)?$/` | `16:9` | Aspect ratio such as `16:9` or `1.5/1` |
 | Aspect Separator    | RX_ASPECT_SEPARATOR             |  `/[/:]/`                    | `:`               | Aspect separator                              |
-| Strip Locale Mods   | RX_STRIP_LOCALE_MODS            |  `/-u-.+/`                   | `-u-`             | Strip locale unicode extensions               |
-| Strip Locale Mods Global | RX_STRIP_LOCALE_MODS_GLOBAL |  `/-u-.+/g`                  | `-u-`             | Strip locale unicode extensions global        |
-| Locale Mods         | RX_LOCALE_MODS                  |  `/-u-.+/`                   | `-u-`             | Locale unicode extensions                     |
-| Locale Mods Global  | RX_LOCALE_MODS_GLOBAL           |  `/-u-.+/g`                  | `-u-`             | Locale unicode extensions global              |
-| Locale Mods Start   | RX_LOCALE_MODS_START            |  `/^-u-.+/`                  | `-u-`             | Locale unicode extensions start               |
-| Locale Mods Start Global | RX_LOCALE_MODS_START_GLOBAL |  `/^-u-.+/g`                 | `-u-`             | Locale unicode extensions start global        |
-| Locale Mods End     | RX_LOCALE_MODS_END              |  `/-u-.+$/`                  | `-u-`             | Locale unicode extensions end                 |
-| Locale Mods End Global | RX_LOCALE_MODS_END_GLOBAL     |  `/-u-.+$/g`                 | `-u-`             | Locale unicode extensions end global          |
+| Strip Locale Mods   | RX_STRIP_LOCALE_MODS            |  `/-u-.+/`                   | `th-TH-u-ca-buddhist` | Strip locale unicode extensions               |
+| Strip Locale Mods Global | RX_STRIP_LOCALE_MODS_GLOBAL |  `/-u-.+/g`                  | `th-TH-u-ca-buddhist` | Strip locale unicode extensions global        |
+| Locale Mods         | RX_LOCALE_MODS                  |  `/-u-.+/`                   | `th-TH-u-ca-buddhist` | Locale unicode extensions                     |
+| Locale Mods Global  | RX_LOCALE_MODS_GLOBAL           |  `/-u-.+/g`                  | `th-TH-u-ca-buddhist` | Locale unicode extensions global              |
+| Locale Mods Start   | RX_LOCALE_MODS_START            |  `/^-u-.+/`                  | `-u-ca-buddhist` | Locale unicode extensions start               |
+| Locale Mods Start Global | RX_LOCALE_MODS_START_GLOBAL |  `/^-u-.+/g`                 | `-u-ca-buddhist` | Locale unicode extensions start global        |
+| Locale Mods End     | RX_LOCALE_MODS_END              |  `/-u-.+$/`                  | `th-TH-u-ca-buddhist` | Locale unicode extensions end                 |
+| Locale Mods End Global | RX_LOCALE_MODS_END_GLOBAL     |  `/-u-.+$/g`                 | `th-TH-u-ca-buddhist` | Locale unicode extensions end global          |
 | Locale Mods Split   | RX_LOCALE_MODS_SPLIT            |  `/-u-/`                     | `-u-`             | Locale unicode extensions split               |
 | Locale Mods Split Global | RX_LOCALE_MODS_SPLIT_GLOBAL |  `/-u-/g`                    | `-u-`             | Locale unicode extensions split global        |
 | Locale Mods Split Start | RX_LOCALE_MODS_SPLIT_START    |  `/^-u-/`                    | `-u-`             | Locale unicode extensions split start         |
@@ -109,7 +109,7 @@ if (RX_HREF.test(value)) {
 | URL Path            | RX_URL_PATH                     | `/^(https?\|ftp):\/\/[^\s/$.?#].[^\s]*$/i` | `https://www.google.com` | URL path format (deprecated: use `RX_URL`) |
 | URL Query           | RX_URL_QUERY                    | `/^(https?\|ftp):\/\/[^\s/$.?#].[^\s]*$/i` | `https://www.google.com` | URL query format (deprecated: use `RX_URL`) |
 | URL Fragment        | RX_URL_FRAGMENT                 | `/^(https?\|ftp):\/\/[^\s/$.?#].[^\s]*$/i` | `https://www.google.com` | URL fragment format (deprecated: use `RX_URL`) |
-| IP                  | RX_IP                           | `/^(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)$/` | `https://www.google.com` | IP address |
+| IP                  | RX_IP                           | `/^(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)$/` | `192.168.0.1` | IPv4 address (same as `RX_IPV4`) |
 | IPv4                | RX_IPV4                         | `/^(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)\.(25[0-5]\|2[0-4][0-9]\|[01]?[0-9][0-9]?)$/` | `192.168.0.1` | IPv4 address |
 | IPv6                | RX_IPV6                         | `/^(?:([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}\|([0-9a-fA-F]{1,4}:){1,7}:\|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}\|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}\|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}\|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}\|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}\|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})\|:((:[0-9a-fA-F]{1,4}){1,7}\|:))$/` | `2001:db8::1` | IPv6 address |
 | Hex Color           | RX_HEX_COLOR                    | `/^#?([a-fA-F0-9]{6}\|[a-fA-F0-9]{3})$/` | `#000` | Hex color code |
@@ -158,12 +158,12 @@ if (RX_HREF.test(value)) {
 | JSON Object      | RX_JSON_OBJECT                  |  /{.*}/ | `{ "test": "test" }` | JSON object |
 | JSON Array       | RX_JSON_ARRAY                   | `/\[.*]/` | `[1, 2, 3]` | JSON array |
 | JSON Value       | RX_JSON_VALUE                   | `/(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*])/` | `123` | JSON value |
-| JSON Pair        | RX_JSON_PAIR                    | `/"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*":(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*])/` | `"test": "test"` | JSON pair |
+| JSON Pair        | RX_JSON_PAIR                    | `/"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*":(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*])/` | `"name":"Ada"` | A `"key":value` pair inside JSON text |
 | JSON Array Element | RX_JSON_ARRAY_ELEMENT          | `/(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*),?/` | `1, 2, 3` | JSON array element |
 | JSON Array Element Last | RX_JSON_ARRAY_ELEMENT_LAST  | `/(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*),?/` | `1, 2, 3` | JSON array element last |
 | JSON Array Element First | RX_JSON_ARRAY_ELEMENT_FIRST | `/(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*),?/` | `1, 2, 3` | JSON array element first |
 | JSON Array Element Middle | RX_JSON_ARRAY_ELEMENT_MIDDLE | `/(?:"(\\u[a-fA-F0-9]{4}\|\\[^u]\|[^\\"])*"\|true\|false\|null\|-?\d*\.?\d+\|{.*}\|\[.*),?/` | `1, 2, 3` | JSON array element middle |
-| Password         | RX_PASSWORD                     |  /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/ | `test123` | Password (minimum 8 characters, at least one letter and one number) |
+| Password         | RX_PASSWORD                     |  /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/ | `Passw0rd` | At least 8 letters or digits, with at least one of each (symbols are not allowed) |
 | Password Uppercase | RX_PASSWORD_UPPERCASE          |  /^(?=.*[A-Z])/ | `TEST` | Password uppercase |
 | Password Lowercase | RX_PASSWORD_LOWERCASE          |  /^(?=.*[a-z])/ | `test` | Password lowercase |
 | Password Number  | RX_PASSWORD_NUMBER              |  /^(?=.*\d)/ | `123` | Password number |
